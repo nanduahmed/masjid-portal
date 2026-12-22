@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: masjid-finance
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: LEDGER_HASH_SALT
+        generateValue: true
+      - key: MASJID_NAME
+        value: Masjid

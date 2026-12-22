@@ -1,0 +1,23 @@
+name: Nightly database backup
+on:
+  schedule: [{ cron: '30 20 * * *' }]
+  workflow_dispatch:
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: '${{ secrets.BACKUP_REPOSITORY }}', token: '${{ secrets.BACKUP_TOKEN }}', path: backup, persist-credentials: true }
+      - uses: ankane/setup-postgres@v1
+      - name: Dump encrypted transport over TLS
+        env: { DATABASE_URL: '${{ secrets.DATABASE_URL }}' }
+        run: pg_dump "$DATABASE_URL" --format=custom --no-owner --no-acl -f backup/masjid-$(date -u +%F).dump
+      - name: Keep last 35 daily backups
+        run: find backup -name 'masjid-*.dump' -type f -mtime +35 -delete
+      - name: Commit backup
+        working-directory: backup
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || (git commit -m "Nightly backup $(date -u +%F)" && git push)
