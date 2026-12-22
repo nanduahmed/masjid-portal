@@ -1,0 +1,8 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.34,<1
+sqlalchemy>=2.1.4,<2.2
+psycopg2-binary>=2.9.13,<3
+python-dateutil>=2.9.0.post0,<3
+python-multipart>=0.0.20,<1
+pydantic>=2.10,<3
+python-accounting @ git+https://github.com/ekmungai/python-accounting.git@4c698eab7a29718b200eb7341ef20674ea41ec0c

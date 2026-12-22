@@ -1,0 +1,33 @@
+[project]
+name = "masjid-finance-api"
+version = "1.0.0"
+description = "Masjid Finance Portal API (FastAPI + python-accounting)"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.34,<1",
+  "sqlalchemy>=2.1.4,<2.2",
+  # psycopg2-binary provides the `psycopg2` module without needing libpq headers.
+  "psycopg2-binary>=2.9.13,<3",
+  "python-dateutil>=2.9.0.post0,<3",
+  "python-multipart>=0.0.20,<1",
+  "pydantic>=2.10,<3",
+  # Pinned upstream commit; see README.md "Important library pin".
+  "python-accounting @ git+https://github.com/ekmungai/python-accounting.git@4c698eab7a29718b200eb7341ef20674ea41ec0c",
+]
+
+[tool.uv]
+# Not a distributable package: the app is imported from this directory as `app.main:app`.
+package = false
+# Upstream python-accounting declares `psycopg2` (source dist) and `mysqlclient` (MySQL only).
+# This deployment is PostgreSQL-only, so override its metadata to drop both native builds
+# and use psycopg2-binary (declared above) instead. No source or upstream commit is changed.
+dependency-metadata = [
+  { name = "python-accounting", version = "2.1.0", requires-dist = [
+    "python-dateutil>=2.9.0.post0,<3.0.0",
+    "sqlalchemy>=2.1.4,<2.2",
+  ] },
+]
+
+[tool.fastapi]
+entrypoint = "app.main:app"
